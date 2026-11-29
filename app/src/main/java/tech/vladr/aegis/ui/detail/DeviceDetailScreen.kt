@@ -74,6 +74,7 @@ fun DeviceDetailScreen(viewModel: DeviceDetailViewModel, onBack: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     // Deleted - from this page or elsewhere: nothing left to show.
@@ -90,7 +91,7 @@ fun DeviceDetailScreen(viewModel: DeviceDetailViewModel, onBack: () -> Unit) {
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(text = { Text("Rename") }, onClick = { menuOpen = false; renaming = true })
-                        DropdownMenuItem(text = { Text("Clear history") }, onClick = { menuOpen = false; viewModel.clearHistory() })
+                        DropdownMenuItem(text = { Text("Clear history") }, onClick = { menuOpen = false; confirmClear = true })
                         DropdownMenuItem(text = { Text("Delete") }, onClick = { menuOpen = false; confirmDelete = true })
                     }
                 },
@@ -125,6 +126,17 @@ fun DeviceDetailScreen(viewModel: DeviceDetailViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            // A line needs two points: with one sighting the list below says it all.
+            if (state.sightings.size >= 2) {
+                item {
+                    Text(
+                        "Signal",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp),
+                    )
+                }
+                item { SignalChart(state.sightings, Modifier.padding(horizontal = 16.dp)) }
+            }
             item {
                 Text(
                     "History",
@@ -144,6 +156,16 @@ fun DeviceDetailScreen(viewModel: DeviceDetailViewModel, onBack: () -> Unit) {
 
     if (renaming) {
         RenameDialog(current = device.customName ?: device.name, onDone = { renaming = false; it?.let(viewModel::rename) })
+    }
+    if (confirmClear) {
+        // Clearing cannot be undone, so it asks first, like Delete.
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("Clear the history of ${device.displayName}?") },
+            text = { Text(clearWarning(state.sightings.size)) },
+            confirmButton = { TextButton(onClick = { confirmClear = false; viewModel.clearHistory() }) { Text("Clear") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+        )
     }
     if (confirmDelete) {
         AlertDialog(
@@ -191,6 +213,12 @@ private fun Summary(device: Device, state: DeviceDetailUiState) {
         Line("Seen", times(state.sightings.size))
         state.strongest?.let { Line("Strongest signal", "$it dBm") }
     }
+}
+
+/** What clearing the history takes away, and what it leaves. */
+fun clearWarning(sightings: Int): String {
+    val what = if (sightings == 1) "Its one sighting goes" else "All $sightings sightings go"
+    return "$what, and with them its places on the map. The device and its status stay. This cannot be undone."
 }
 
 private const val PRIVATE_ADDRESS =
