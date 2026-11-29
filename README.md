@@ -149,7 +149,7 @@ The module has three milestones before the final presentation. Each milestone de
 |---|---|:---:|
 | **Map** (home) | Your route, scan points and colour-coded devices | v1 |
 | **Live Scan** | Networks and devices from the latest scan, strongest signal first | v1 / v2 |
-| **Device Detail** | Where one device was seen, its signal history, status buttons, Share report; Find it, for a Bluetooth device | v1 / v2 |
+| **Device Detail** | Where one device was seen, a chart of its signal over time, status buttons, Share report; Find it, for a Bluetooth device | v1 / v2 |
 | **Find** | One Bluetooth device's signal as you walk, warmer or colder, and an arrow to where it is strongest | v2 |
 | **Alerts** | Unsafe networks (v1), trackers following you (v2) | v1 / v2 |
 | **Trusted Devices** | Add, rename or delete your own devices | v1 |
