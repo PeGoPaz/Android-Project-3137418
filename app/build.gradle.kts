@@ -91,3 +91,21 @@ dependencies {
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+kover {
+    reports {
+        filters {
+            excludes {
+                // Code that Room, Compose and the build generate: nobody writes it, so its coverage says nothing.
+                classes("*_Impl", "*_Impl\$*", "*.BuildConfig", "*ComposableSingletons*")
+            }
+        }
+        verify {
+            rule {
+                // The JVM tests must keep covering at least this share of lines, in percent: 72 when
+                // this was set, with room for a change that adds a little untested UI. CI runs koverVerify.
+                minBound(65)
+            }
+        }
+    }
+}
