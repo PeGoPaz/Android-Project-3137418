@@ -112,6 +112,7 @@ Every device gets a status and a colour on the map:
 - [x] "Following you" detection across places, with alerts (see [below](#how-tracker-detection-works))
 - [x] A notification when a device starts following you, which opens its page; it can be turned off in Settings
 - [x] Choose how readily a device counts as following you: High, Normal or Low sensitivity in Settings
+- [x] Filter the map by kind of device (Wi-Fi, Bluetooth, trackers) and by day
 - [x] Database version 2, migrated from version 1 by Room
 - [ ] Try it on the phone with real trackers, and tune the numbers
 - [x] Find a device: its signal warmer or colder as you walk, and a compass arrow to where it is strongest (see [below](#how-finding-works)). On a screen of its own rather than on Live Scan, so the scan for one device runs only while you look for it
@@ -147,7 +148,7 @@ The module has three milestones before the final presentation. Each milestone de
 
 | Screen | What it shows | Version |
 |---|---|:---:|
-| **Map** (home) | Your route, scan points and colour-coded devices | v1 |
+| **Map** (home) | Your route, scan points and colour-coded devices; filters by kind of device (Wi-Fi, Bluetooth, trackers) and by day | v1 / v2 |
 | **Live Scan** | Networks and devices from the latest scan, strongest signal first | v1 / v2 |
 | **Device Detail** | Where one device was seen, a chart of its signal over time, status buttons, Share report; Find it, for a Bluetooth device | v1 / v2 |
 | **Find** | One Bluetooth device's signal as you walk, warmer or colder, and an arrow to where it is strongest | v2 |
@@ -232,7 +233,7 @@ So Aegis will:
 | Background work | Foreground service (Trip mode), WorkManager | |
 | Build | Gradle (Kotlin DSL) | |
 | SDK | `minSdk 31` (Android 12), `targetSdk` / `compileSdk 37` | Android 12+ has the modern Bluetooth permission model |
-| Tests | JUnit on the JVM for the rules and view models; Robolectric + Roborazzi screenshot tests of the screens; instrumented tests for the database | CI runs the JVM tests and lint, and the database tests on an emulator, on every push |
+| Tests | JUnit on the JVM for the rules and view models; Robolectric for the scanners, sensors, notifications and settings; Roborazzi screenshot tests of the screens; instrumented tests for the database | CI runs the JVM tests and lint, and the database tests on an emulator, on every push; Kover measures line coverage (72%) and fails below 65% |
 | Editor | Neovim (LazyVim) + Gradle CLI | Android Studio is optional |
 
 ---

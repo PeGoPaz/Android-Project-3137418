@@ -132,6 +132,11 @@ private fun SensitivityChooser(current: Sensitivity, onChoose: (Sensitivity) -> 
                             selected = current == level,
                             onClick = { onChoose(level) },
                             shape = SegmentedButtonDefaults.itemShape(index, Sensitivity.entries.size),
+                            // The app's teal, not Material's default purple.
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                                activeContentColor = MaterialTheme.colorScheme.onBackground,
+                            ),
                             label = { Text(level.label) },
                         )
                     }

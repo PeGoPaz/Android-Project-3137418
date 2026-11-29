@@ -32,6 +32,9 @@ jobs:
       # writes an XML report that can be downloaded from the run.
       - name: Coverage report
         run: ./gradlew :app:koverXmlReport
+      # Fails the build if line coverage falls below the floor set in app/build.gradle.kts.
+      - name: Coverage floor
+        run: ./gradlew :app:koverVerify
       - name: Build the debug APK
         run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v7
