@@ -43,6 +43,27 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version2KeepsItsTrackersAndSightingsAndGetsTheNewIndex() {
+        helper.createDatabase(NAME, 2).use { db ->
+            db.execSQL(
+                "INSERT INTO device (id, address, name, customName, kind, security, status, firstSeen, lastSeen, tracker) " +
+                    "VALUES (1, 'de:ad:be:ef:00:01', '', NULL, 'BLE', NULL, 'UNKNOWN', 1000, 2000, 'AIRTAG')",
+            )
+            db.execSQL("INSERT INTO sighting (deviceId, latitude, longitude, accuracy, rssi, timestamp) VALUES (1, 53.3445, -6.259, 12.0, -67, 1000)")
+            db.execSQL("INSERT INTO sighting (deviceId, latitude, longitude, accuracy, rssi, timestamp) VALUES (1, 53.339, -6.26, 9.0, -64, 2000)")
+        }
+
+        helper.runMigrationsAndValidate(NAME, 3, true).use { db ->
+            db.query("SELECT tracker FROM device WHERE id = 1").use { assertTrue(it.moveToFirst()); assertEquals("AIRTAG", it.getString(0)) }
+            db.query("SELECT COUNT(*) FROM sighting WHERE deviceId = 1").use { assertTrue(it.moveToFirst()); assertEquals(2, it.getInt(0)) }
+            db.query("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'sighting' ORDER BY name").use { rows ->
+                val names = buildList { while (rows.moveToNext()) add(rows.getString(0)) }
+                assertEquals(listOf("index_sighting_deviceId_timestamp", "index_sighting_timestamp"), names)
+            }
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import tech.vladr.aegis.ble.BleDevice
 import tech.vladr.aegis.detection.Sensitivity
+import tech.vladr.aegis.detection.WINDOW_MS
 import tech.vladr.aegis.detection.followingYou
 import tech.vladr.aegis.detection.isUnsafeNetwork
 import tech.vladr.aegis.scan.WifiNetwork
@@ -186,8 +187,11 @@ class AegisRepository(
     private suspend fun alertIfFollowing(device: Device, time: Long, sensitivity: Sensitivity): Int? {
         if (db.alerts().countActive(device.id, AlertKind.FOLLOWING) > 0) return null
         val lastDismissed = db.alerts().lastDismissed(device.id, AlertKind.FOLLOWING)
-        val since = db.sightings().forDevice(device.id).filter { lastDismissed == null || it.timestamp > lastDismissed }
-        val following = followingYou(device, since, sensitivity.thresholds) ?: return null
+        // Only the hours the rule looks at: before, it read the device's whole history every scan.
+        // Measured from this scan, the newest: a window ending at an older sighting was checked
+        // when that sighting was saved. And after a dismissal, only what came since.
+        val since = maxOf(time - WINDOW_MS, lastDismissed?.plus(1) ?: Long.MIN_VALUE)
+        val following = followingYou(device, db.sightings().forDeviceSince(device.id, since), sensitivity.thresholds) ?: return null
         db.alerts().insert(Alert(deviceId = device.id, kind = AlertKind.FOLLOWING, places = following.places, createdAt = time))
         return following.places
     }

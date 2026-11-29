@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/PeGoPaz/Android-Project-3137418/actions/workflows/android.yml"><img alt="Build" src="https://github.com/PeGoPaz/Android-Project-3137418/actions/workflows/android.yml/badge.svg"></a>
-  <img alt="Status" src="https://img.shields.io/badge/status-v2%20Bluetooth%20in%20progress-blue">
+  <img alt="Status" src="https://img.shields.io/badge/status-v2%20(0.2.0)%20Bluetooth%20and%20trackers-2dd4bf">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Android%2012%2B-3ddc84">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff">
   <img alt="No Google Play Services" src="https://img.shields.io/badge/Google%20Play%20Services-not%20required-lightgrey">
@@ -52,7 +52,7 @@
 
 **v1 (Milestone 1) works: Wi-Fi networks.** Scan by button, every scan saved with the phone's GPS location, the map of your route and the networks along it, a page per network with its history and status, alerts for open and WEP networks, trusted devices and settings. Tested on a OnePlus 8T (Android 14).
 
-**v2 (Bluetooth and trackers) is in progress.** Live Scan listens for Bluetooth LE devices alongside Wi-Fi, recognises AirTags and other Find My accessories, Google Find My Device trackers, Samsung SmartTags, Tile, Chipolo and Pebblebee from what they broadcast, and raises a "following you" alert when one keeps turning up where you go. The rules are tested on the JVM and the database on an emulator in CI; it has not met a real tracker on the phone yet. A Find screen walks you to one device: its signal getting warmer or colder, and a compass arrow to where it is strongest.
+**v2 (Milestone 2, version 0.2.0) works: Bluetooth and trackers.** Live Scan listens for Bluetooth LE devices alongside Wi-Fi, recognises AirTags and other Find My accessories, Google Find My Device trackers, Samsung SmartTags, Tile, Chipolo and Pebblebee from what they broadcast, and raises a "following you" alert when one keeps turning up where you go. The rules are tested on the JVM and the database on an emulator in CI; it has not met a real tracker on the phone yet. A Find screen walks you to one device: its signal getting warmer or colder, and a compass arrow to where it is strongest. A notification says when a device starts following you, Settings chooses how readily, each device's page charts its signal, and the map filters by kind of device and by day.
 
 The project plan was approved, and the scope was revised after lecturer feedback (October 2026). Everything marked *planned* may still change.
 
@@ -114,7 +114,9 @@ Every device gets a status and a colour on the map:
 - [x] Choose how readily a device counts as following you: High, Normal or Low sensitivity in Settings
 - [x] Filter the map by kind of device (Wi-Fi, Bluetooth, trackers) and by day
 - [x] Database version 2, migrated from version 1 by Room
-- [ ] Try it on the phone with real trackers, and tune the numbers
+- [x] A chart of each device's signal over time on its page; Clear history asks first
+- [x] Database version 3: the following check reads only the 12 hours it needs, through an index on (device, time)
+- [ ] Try it on the phone with real trackers, and tune the numbers (moved to v3: it needs a tracker to walk with)
 - [x] Find a device: its signal warmer or colder as you walk, and a compass arrow to where it is strongest (see [below](#how-finding-works)). On a screen of its own rather than on Live Scan, so the scan for one device runs only while you look for it
 
 ### v3 - Smarter scanning
@@ -137,8 +139,8 @@ The module has three milestones before the final presentation. Each milestone de
 
 | Milestone | Delivers | Date |
 |---|---|---|
-| 1 | **v1** - Wi-Fi networks, map, storage, all six screens | TBD |
-| 2 | **v2** - Bluetooth and tracker detection | TBD |
+| 1 | **v1** - Wi-Fi networks, map, storage, all six screens | 8 November 2026 |
+| 2 | **v2** - Bluetooth and tracker detection, finding a device, notifications | 29 November 2026 |
 | 3 | **v3** - Trip mode, battery tuning, polish | TBD |
 | Final | Working app + presentation | mid-December 2026 |
 
@@ -211,7 +213,7 @@ So Aegis will:
 
 - scan when you press **Scan**;
 - in **Trip mode**, scan only while the accelerometer says you are moving, inside a visible foreground service;
-- use Android's **low-power Bluetooth scan mode**;
+- keep Bluetooth scans short: 10 seconds in low-latency mode per scan, long enough to catch an AirTag that advertises every two seconds, and on the Find screen only while it is open;
 - never run a hidden, always-on background scan.
 
 > **Dev tip:** Wi-Fi scan throttling can be switched off for local testing in *Developer options → Networking → Wi-Fi scan throttling*.
@@ -290,12 +292,12 @@ erDiagram
 
 **CRUD**
 
-The schema of each version is kept in `app/schemas/`; version 2 added the tracker kind, and Room migrates a version 1 database by itself (`MigrationTest` checks it).
+The schema of each version is kept in `app/schemas/`; version 2 added the tracker kind, version 3 an index on a sighting's device and time, and Room migrates older databases by itself (`MigrationTest` checks both steps).
 
 - **Create** - devices and sightings are added on every scan; trusted devices can be added by hand.
 - **Read** - the map, lists and Device Detail load from the database.
 - **Update** - rename a device or change its status.
-- **Delete** - delete a device, clear its history, or dismiss an alert.
+- **Delete** - delete a device, clear its history (after a confirmation), or dismiss an alert.
 
 ---
 
