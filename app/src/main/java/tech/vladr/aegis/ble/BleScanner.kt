@@ -33,23 +33,13 @@ fun interface SignalFollower {
     fun follow(address: String): Flow<Reading>
 }
 
-/**
- * Listens for Bluetooth LE advertisements through Android's
- * BluetoothLeScanner for a few seconds and returns every device heard,
- * trackers recognised.
- *
- * Unlike Wi-Fi there is no list to ask for: devices are only heard while the
- * scan runs, each advertising a few times a second (an AirTag away from its
- * owner, about every two seconds), so the scan has to last long enough to
- * catch the slow ones. Needs the "nearby devices" permission (BLUETOOTH_SCAN)
- * and Bluetooth turned on.
- */
+/** Listens for Bluetooth LE advertisements through Android's BluetoothLeScanner for a few. */
 class BleScanner(
     private val context: Context,
     private val durationMs: Long = SCAN_MS,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : BluetoothScanner, SignalFollower {
-    /** Throws SecurityException without the permission, and IllegalStateException with Bluetooth off or a scan Android refused. */
+    /** Throws SecurityException without the permission. */
     override suspend fun scan(): List<BleDevice> {
         val scanner = leScanner()
         val heard = ConcurrentHashMap<String, BleDevice>()
@@ -82,16 +72,7 @@ class BleScanner(
         return heard.values.sortedByDescending { it.rssi }
     }
 
-    /**
-     * Keeps scanning, for as long as the collection lasts, for one device only:
-     * the filter by address runs in the Bluetooth chip, so the phone is not
-     * woken for every other device nearby. Cancelling the collection stops the
-     * scan. The flow fails with the same exceptions as [scan].
-     *
-     * Trackers change their address now and then (an AirTag away from its
-     * owner, once a day), so this is for the few minutes of a search, not for
-     * recognising a device later.
-     */
+    /** Keeps scanning, for as long as the collection lasts, for one device only. */
     override fun follow(address: String): Flow<Reading> = callbackFlow {
         val scanner = leScanner()
         val callback = object : ScanCallback() {
@@ -110,11 +91,7 @@ class BleScanner(
         awaitClose { stop(scanner, callback) }
     }
 
-    /**
-     * Ends a scan, also one Android has ended already: turning Bluetooth off
-     * mid-scan stops it, and stopping it again throws IllegalStateException;
-     * taking the permission away mid-scan makes it throw SecurityException.
-     */
+    /** Ends a scan, also one Android has ended already. */
     private fun stop(scanner: BluetoothLeScanner, callback: ScanCallback) {
         try {
             scanner.stopScan(callback)
@@ -148,11 +125,7 @@ fun advertisementOf(record: ScanRecord?): Advertisement {
     )
 }
 
-/**
- * The 16-bit number of a UUID assigned by the Bluetooth SIG, which are all
- * of the form 0000xxxx-0000-1000-8000-00805F9B34FB; null for any other UUID,
- * such as a company's own 128-bit one.
- */
+/** The 16-bit number of a UUID assigned by the Bluetooth SIG. */
 fun shortUuid(uuid: UUID): Int? {
     val high = uuid.mostSignificantBits
     val isShort = high ushr 48 == 0L && (high and 0xFFFFFFFFL) == BASE.mostSignificantBits && uuid.leastSignificantBits == BASE.leastSignificantBits

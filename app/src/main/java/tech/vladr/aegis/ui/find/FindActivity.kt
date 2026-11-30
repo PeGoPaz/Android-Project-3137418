@@ -10,12 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import tech.vladr.aegis.ui.theme.AegisTheme
 
-/**
- * The search for one Bluetooth device, opened from its page with an explicit
- * intent that carries its address and name. The screen stays on while it is
- * open: the search is a walk with the phone in hand, and a screen that goes
- * dark halfway stops the scan.
- */
+/** The search for one Bluetooth device. */
 class FindActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

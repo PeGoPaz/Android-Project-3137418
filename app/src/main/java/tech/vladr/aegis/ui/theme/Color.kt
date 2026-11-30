@@ -2,8 +2,7 @@ package tech.vladr.aegis.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// The palette of the mockups in docs/mockups: a dark night-map background
-// with a teal accent.
+// The palette of the mockups in docs/mockups.
 val Background = Color(0xFF0B0F14)
 val Surface = Color(0xFF121821)
 val SurfaceRaised = Color(0xFF1A222D)

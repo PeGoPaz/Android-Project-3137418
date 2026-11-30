@@ -13,11 +13,7 @@ import tech.vladr.aegis.scan.isPrivateAddress
 import tech.vladr.aegis.scan.isUnsafe
 import tech.vladr.aegis.ui.scan.securityLabel
 
-/**
- * A device and its history as plain text, for Share report: something a
- * person can paste into a message or an email and read without Aegis.
- * Sharing is the only way data leaves the phone, and only when you choose.
- */
+/** A device and its history as plain text, for Share report. */
 fun deviceReport(device: Device, sightings: List<Sighting>, zone: ZoneId = ZoneId.systemDefault()): String {
     val time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT).withZone(zone)
     val security = device.security ?: Security.UNKNOWN

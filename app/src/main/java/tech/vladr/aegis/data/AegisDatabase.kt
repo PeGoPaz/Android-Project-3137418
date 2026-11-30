@@ -6,15 +6,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-/**
- * The app's SQLite database. Room writes the code behind the DAOs while the
- * app is built, and checks every query against these tables.
- *
- * Each version's tables are kept in app/schemas. Room writes both migrations
- * itself, as neither needs anything from the rows already there:
- * - version 2 adds the tracker kind of a Bluetooth device, a column that may be empty;
- * - version 3 swaps the sighting index on deviceId for one on (deviceId, timestamp).
- */
+/** The app's SQLite database. */
 @Database(
     entities = [Device::class, Sighting::class, Alert::class],
     version = 3,

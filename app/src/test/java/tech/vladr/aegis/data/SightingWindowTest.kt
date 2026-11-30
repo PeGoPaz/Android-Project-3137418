@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The following check's query: only the hours it needs, found through the (deviceId, timestamp) index. */
+/** The following check's query. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class SightingWindowTest {

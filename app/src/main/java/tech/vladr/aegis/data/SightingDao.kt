@@ -18,11 +18,7 @@ interface SightingDao {
     @Query("SELECT * FROM sighting WHERE latitude IS NOT NULL AND longitude IS NOT NULL ORDER BY timestamp")
     fun observeLocated(): Flow<List<Sighting>>
 
-    /**
-     * One device's sightings from [since] on, oldest first: what the following
-     * check needs. The (deviceId, timestamp) index answers it without reading
-     * the device's older rows, however long its history grows.
-     */
+    /** One device's sightings from [since] on, oldest first: what the following check needs. */
     @Query("SELECT * FROM sighting WHERE deviceId = :deviceId AND timestamp >= :since ORDER BY timestamp")
     suspend fun forDeviceSince(deviceId: Long, since: Long): List<Sighting>
 

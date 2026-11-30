@@ -31,14 +31,7 @@ import tech.vladr.aegis.sensors.Fix
 import tech.vladr.aegis.ui.scan.ScanScreen
 import tech.vladr.aegis.ui.scan.ScanViewModel
 
-/**
- * The Live Scan screen after a scan, drawn on the JVM by Robolectric and
- * captured by Roborazzi. The networks and devices are made up - no real
- * addresses - so the image can go in the README.
- *
- * ./gradlew recordRoborazziDebug saves the images; verifyRoborazziDebug
- * fails when a screen no longer looks like its saved image.
- */
+/** The Live Scan screen after a scan. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")

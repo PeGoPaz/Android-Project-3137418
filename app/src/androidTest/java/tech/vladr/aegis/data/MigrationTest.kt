@@ -9,12 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Moving a database from one version to the next keeps what was in it. The
- * old version is built from its schema in app/schemas, filled in with plain
- * SQL, and then opened at the new version, which Room checks against the
- * tables it expects. Runs on a phone or emulator.
- */
+/** Moving a database from one version to the next keeps what was in it. */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
     @get:Rule

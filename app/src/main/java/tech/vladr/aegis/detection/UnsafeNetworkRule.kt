@@ -6,11 +6,7 @@ import tech.vladr.aegis.data.DeviceStatus
 import tech.vladr.aegis.data.Security
 import tech.vladr.aegis.scan.isUnsafe
 
-/**
- * Whether a network deserves a warning: an open or WEP network you have not
- * marked as yours. On an open network anyone nearby can read what is not
- * encrypted by the app itself; WEP can be broken in minutes.
- */
+/** Whether a network deserves a warning: an open or WEP network you have not marked as yours. */
 fun isUnsafeNetwork(device: Device): Boolean =
     device.kind == DeviceKind.WIFI_AP &&
         device.security?.isUnsafe == true &&

@@ -15,10 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/**
- * Where the phone is, against Robolectric's location manager. GPS and the
- * network provider are off here, so only the last known location can answer.
- */
+/** Where the phone is, against Robolectric's location manager. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class LocatorTest {

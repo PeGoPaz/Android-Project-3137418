@@ -5,10 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tech.vladr.aegis.ble.TrackerKind
 
-/**
- * One network or device Aegis has seen, however many times. Its sightings
- * hold where and when.
- */
+/** One network or device Aegis has seen, however many times. */
 @Entity(tableName = "device", indices = [Index(value = ["address"], unique = true)])
 data class Device(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -27,10 +24,7 @@ data class Device(
     /** Bluetooth only: what kind of tracker it advertised itself as, if any. Since version 2. */
     val tracker: TrackerKind? = null,
 ) {
-    /**
-     * The name to show: yours, else its own, else what it is. Trackers
-     * advertise no name, and a Wi-Fi network without one is hidden.
-     */
+    /** The name to show: yours, else its own, else what it is. */
     val displayName: String
         get() = customName ?: name.ifEmpty {
             when {

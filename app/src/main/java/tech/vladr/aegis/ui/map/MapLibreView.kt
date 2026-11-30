@@ -40,11 +40,7 @@ import tech.vladr.aegis.ui.theme.Teal
 /** OpenStreetMap data drawn by OpenFreeMap: free, no account or key. */
 private const val STYLE = "https://tiles.openfreemap.org/styles/dark"
 
-/**
- * MapLibre's map, which is an Android View, inside Compose. The view must
- * hear about the screen's lifecycle - started, paused, destroyed - to load
- * tiles only while it is shown and to free its memory after.
- */
+/** MapLibre's map, which is an Android View, inside Compose. */
 @Composable
 fun MapLibreView(state: MapUiState, onDeviceClick: (Long) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current

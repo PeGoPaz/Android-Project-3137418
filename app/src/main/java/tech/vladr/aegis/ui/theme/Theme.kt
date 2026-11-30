@@ -22,8 +22,7 @@ private val colors = darkColorScheme(
     error = Suspicious,
 )
 
-// Headings in a monospaced face, like the mockups; body text stays in the
-// system face, which reads better in long lists.
+// Headings in a monospaced face, like the mockups.
 private val typography = Typography(
     headlineSmall = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = 2.sp),
     titleLarge = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 22.sp),

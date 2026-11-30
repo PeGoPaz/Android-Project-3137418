@@ -31,7 +31,7 @@ import tech.vladr.aegis.sensors.Heading
 import tech.vladr.aegis.sensors.HeadingAccuracy
 import tech.vladr.aegis.sensors.HeadingSource
 
-/** The search with a fake radio and compass, on the test clock: seconds pass without waiting for them. */
+/** The search with a fake radio and compass, on the test clock. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FindViewModelTest {
     private val dispatcher = StandardTestDispatcher()
@@ -120,7 +120,7 @@ class FindViewModelTest {
         runCurrent()
         assertNull(search.state.value.bearing)
 
-        // A full turn in twelve seconds, the device to the east: the body blocks it facing any other way.
+        // A full turn in twelve seconds, the device to the east.
         for (degrees in 0 until 360 step 15) {
             facing.value = Heading(degrees.toFloat(), HeadingAccuracy.HIGH)
             runCurrent()

@@ -19,12 +19,7 @@ fun interface LocationSource {
     suspend fun current(): Fix?
 }
 
-/**
- * The phone's current location from Android's own LocationManager, so Aegis
- * runs without Google Play Services. GPS first; when it has no fix in time,
- * indoors for instance, the network location; and as a last resort the last
- * known location, if it is recent.
- */
+/** The phone's current location from Android's own LocationManager. */
 class Locator(private val context: Context, private val clock: () -> Long = System::currentTimeMillis) : LocationSource {
     private val locations = context.getSystemService(LocationManager::class.java)
 

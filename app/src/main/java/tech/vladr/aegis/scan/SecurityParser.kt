@@ -2,14 +2,7 @@ package tech.vladr.aegis.scan
 
 import tech.vladr.aegis.data.Security
 
-/**
- * The protection of a network, read from the capabilities Android reports
- * for it: a string like "[WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]", one bracket
- * per thing the access point supports.
- *
- * The strongest protection offered counts: a network offering WPA2 and
- * WPA3 together (transition mode) is reported as WPA3.
- */
+/** The protection of a network, read from the capabilities Android reports for it. */
 fun securityOf(capabilities: String): Security {
     val caps = capabilities.uppercase()
     return when {

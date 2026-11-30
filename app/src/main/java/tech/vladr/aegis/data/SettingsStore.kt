@@ -31,10 +31,7 @@ interface SettingsSource {
     val settings: Flow<Settings>
 }
 
-/**
- * The settings, kept with Jetpack DataStore: a small file of key-value pairs,
- * read as a Flow, so every screen sees a change at once.
- */
+/** The settings, kept with Jetpack DataStore. */
 class SettingsStore(private val context: Context) : SettingsSource {
     private object Keys {
         val showHidden = booleanPreferencesKey("show_hidden_networks")

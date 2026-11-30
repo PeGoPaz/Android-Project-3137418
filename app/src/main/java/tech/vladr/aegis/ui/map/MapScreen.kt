@@ -27,7 +27,7 @@ import tech.vladr.aegis.ui.AegisHeader
 import tech.vladr.aegis.ui.components.EmptyState
 import tech.vladr.aegis.ui.components.statusColor
 
-/** The home screen: your route and the devices along it, coloured by status, filtered by kind and time. */
+/** The home screen: your route and the devices along it. */
 @Composable
 fun MapScreen(onDeviceClick: (Long) -> Unit = {}, viewModel: MapViewModel = viewModel(factory = MapViewModel.Factory)) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -57,10 +57,7 @@ fun MapScreen(onDeviceClick: (Long) -> Unit = {}, viewModel: MapViewModel = view
 /** "1 device", "12 devices". */
 fun devices(n: Int): String = if (n == 1) "1 device" else "$n devices"
 
-/**
- * Two rows of chips: which kind of device, and how far back. Each row
- * scrolls sideways on a narrow phone rather than squeezing its labels.
- */
+/** Two rows of chips: which kind of device, and how far back. */
 @Composable
 private fun Filters(filter: MapFilter, onKind: (KindFilter) -> Unit, onPeriod: (Period) -> Unit) {
     Column(Modifier.padding(horizontal = 12.dp)) {

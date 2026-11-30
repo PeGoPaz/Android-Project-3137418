@@ -49,10 +49,7 @@ private const val FURTHEST = -100
 /** How full the meter is for a signal: empty at -100 dBm, full at -40 dBm. */
 fun closeness(rssi: Int): Float = ((rssi - FURTHEST).toFloat() / (NEAREST - FURTHEST)).coerceIn(0f, 1f)
 
-/**
- * Roughly how far, in words. Not in metres: walls, bodies and how the device
- * is held change the signal too much for a number to be honest.
- */
+/** Roughly how far, in words. */
 fun distanceLabel(rssi: Int?): String = when {
     rssi == null -> "Not heard"
     rssi >= -55 -> "Right next to you"
@@ -67,11 +64,7 @@ fun compassPoint(degrees: Float): String = POINTS[((degrees + 22.5f) / 45f).toIn
 
 private val POINTS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
-/**
- * A turn as the user would say it: [degrees] clockwise is to the right,
- * anticlockwise to the left. Within 15 degrees is straight ahead: the sweep
- * finds the device to within 30 degrees, so any closer would be made up.
- */
+/** A turn as the user would say it. */
 fun directionWords(degrees: Float): String {
     val size = abs(degrees).roundToInt()
     return when {
@@ -88,7 +81,7 @@ fun FindScreen(viewModel: FindViewModel, name: String, onBack: () -> Unit) {
     FindScreen(state, name, onBack)
 }
 
-/** Finding a device by walking: a signal meter, and whether the last few steps made it warmer or colder. */
+/** Finding a device by walking. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FindScreen(state: FindUiState, name: String, onBack: () -> Unit) {
@@ -113,7 +106,7 @@ fun FindScreen(state: FindUiState, name: String, onBack: () -> Unit) {
             }
             Meter(state.level)
             TrendLine(state)
-            // The arrow needs the compass twice: once in the sweep, and once now, to turn the bearing into "left" or "right".
+            // The arrow needs the compass twice.
             state.heading?.let { heading ->
                 Direction(heading, state.bearing)
                 HeadingLine(heading)
@@ -129,7 +122,7 @@ fun FindScreen(state: FindUiState, name: String, onBack: () -> Unit) {
     }
 }
 
-/** Three quarters of a ring, filling up as the signal gets stronger, with the level in the middle. */
+/** Three quarters of a ring. */
 @Composable
 private fun Meter(level: Int?) {
     val track = MaterialTheme.colorScheme.outline
@@ -165,7 +158,7 @@ private fun TrendLine(state: FindUiState) {
     Text(text, style = MaterialTheme.typography.headlineSmall, color = colour, textAlign = TextAlign.Center)
 }
 
-/** An arrow to where the signal was strongest, turned as the phone turns; or how to make one appear. */
+/** An arrow to where the signal was strongest, turned as the phone turns. */
 @Composable
 private fun Direction(heading: Heading, bearing: Bearing?) {
     if (bearing == null) {
@@ -187,7 +180,6 @@ private fun Direction(heading: Heading, bearing: Bearing?) {
                 .semantics { contentDescription = "Strongest signal: $words" },
         ) {
             // An arrowhead pointing up, the top of the screen; rotated, it points to the bearing.
-            // Every corner lies inside the circle the box fits, so no turn pushes it onto the text below.
             val arrow = Path().apply {
                 moveTo(size.width * 0.5f, size.height * 0.1f)
                 lineTo(size.width * 0.8f, size.height * 0.85f)

@@ -6,7 +6,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
-/** Reading and changing devices. Queries that return a Flow send a new list whenever the table changes. */
+/** Reading and changing devices; Flow queries send a new list on every change. */
 @Dao
 interface DeviceDao {
     @Insert

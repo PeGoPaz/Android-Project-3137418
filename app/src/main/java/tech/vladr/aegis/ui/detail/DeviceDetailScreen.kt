@@ -107,7 +107,7 @@ fun DeviceDetailScreen(viewModel: DeviceDetailViewModel, onBack: () -> Unit) {
                     Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    // Only a Bluetooth device can be followed by its signal; a network's router is not going anywhere.
+                    // Only a Bluetooth device can be followed by its signal.
                     if (device.kind == DeviceKind.BLE) {
                         Button(
                             onClick = { context.startActivity(FindActivity.intent(context, device.address, device.displayName)) },
@@ -200,7 +200,7 @@ private fun Summary(device: Device, state: DeviceDetailUiState) {
         }
         if (device.customName != null && device.name.isNotEmpty()) Line(if (device.kind == DeviceKind.BLE) "Its name" else "Network name", device.name)
         Line(if (device.kind == DeviceKind.BLE) "Address" else "BSSID", device.address.uppercase())
-        // Bluetooth devices nearly all use made-up addresses; the note is for networks, where it is the exception.
+        // Bluetooth devices nearly all use made-up addresses.
         if (device.kind == DeviceKind.WIFI_AP && isPrivateAddress(device.address)) {
             Text(
                 PRIVATE_ADDRESS,
@@ -281,7 +281,7 @@ fun place(sighting: Sighting): String =
     if (sighting.latitude == null || sighting.longitude == null) {
         "no location"
     } else {
-        // Always with a decimal point: a comma, as some languages write it, would run into the separator.
+        // Always with a decimal point.
         "%.5f, %.5f".format(Locale.ROOT, sighting.latitude, sighting.longitude) + (sighting.accuracy?.let { " ±${it.roundToInt()} m" } ?: "")
     }
 

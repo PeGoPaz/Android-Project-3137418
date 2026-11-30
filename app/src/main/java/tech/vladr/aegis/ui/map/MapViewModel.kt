@@ -19,16 +19,11 @@ data class MapUiState(
     val markers: List<DeviceMarker> = emptyList(),
     val loaded: Boolean = false,
     val filter: MapFilter = MapFilter(),
-    /** Whether anything at all has been saved with a place, filtered or not: an empty map means "scan first" only then. */
+    /** Whether anything at all has been saved with a place, filtered or not. */
     val anything: Boolean = false,
 )
 
-/**
- * The route and the markers, redrawn whenever a scan is saved, a status
- * changes or a filter is chosen. The filter is state of this screen only, in
- * a MutableStateFlow: the database is not asked again, the same rows are just
- * cut differently.
- */
+/** The route and the markers. */
 class MapViewModel(repository: AegisRepository, private val clock: () -> Long = System::currentTimeMillis) : ViewModel() {
     private val filter = MutableStateFlow(MapFilter())
 

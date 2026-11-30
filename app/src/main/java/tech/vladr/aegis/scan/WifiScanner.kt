@@ -22,14 +22,7 @@ interface NetworkScanner {
 /** What a scan gave, and whether Android let it run or handed back its last results. */
 data class ScanOutcome(val networks: List<WifiNetwork>, val fresh: Boolean)
 
-/**
- * Scans for Wi-Fi networks through Android's WifiManager.
- *
- * A scan is asked for and its results arrive later, in a broadcast. Android
- * also limits apps to four scans in two minutes: past that, startScan()
- * refuses, and the results of the last scan - by any app - are all there is.
- * Needs the precise location permission and location turned on.
- */
+/** Scans for Wi-Fi networks through Android's WifiManager. */
 class WifiScanner(private val context: Context) : NetworkScanner {
     private val wifi = context.getSystemService(WifiManager::class.java)
 

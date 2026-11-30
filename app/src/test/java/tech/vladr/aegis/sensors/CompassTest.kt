@@ -22,17 +22,14 @@ import org.robolectric.shadows.ShadowSensor
 import kotlin.math.cos
 import kotlin.math.sin
 
-/**
- * The compass against Robolectric's sensor manager, which runs Android's own
- * rotation maths on the JVM and lets a test play sensor readings.
- */
+/** The compass against Robolectric's sensor manager. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class CompassTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val sensors = context.getSystemService(SensorManager::class.java)
 
-    /** A phone lying flat, turned [degrees] anticlockwise from facing north, as a rotation vector. */
+    /** A phone lying flat, turned [degrees] anticlockwise from facing north. */
     private fun turnedAnticlockwise(degrees: Double): FloatArray {
         val half = Math.toRadians(degrees) / 2
         return floatArrayOf(0f, 0f, sin(half).toFloat(), cos(half).toFloat())
@@ -50,7 +47,7 @@ class CompassTest {
 
     @Test
     fun onItsSideTheHeadingFollowsTheScreenNotThePhone() {
-        // Turned anticlockwise into landscape, the screen's top is the phone's right edge, still facing north.
+        // Turned anticlockwise into landscape.
         assertEquals(0f, azimuthOf(turnedAnticlockwise(90.0), Surface.ROTATION_90), 0.01f)
     }
 

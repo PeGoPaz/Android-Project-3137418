@@ -43,14 +43,7 @@ data class ScanUiState(
     val bluetoothNotice: String? = null,
 )
 
-/**
- * Runs scans for the Live Scan screen, saves them with the phone's location,
- * and keeps the latest results. A ViewModel outlives the screen when the
- * phone is turned, so a scan in progress is not lost.
- *
- * It gets what it works with as interfaces, so a test can hand it a fake
- * scanner, a fixed location and a store in memory.
- */
+/** Runs scans for the Live Scan screen, saves them with the phone's location. */
 class ScanViewModel(
     private val scanner: NetworkScanner,
     private val locator: LocationSource,
@@ -109,7 +102,7 @@ class ScanViewModel(
         }
     }
 
-    /** The devices heard, or none and the reason: a missing permission or Bluetooth off leaves Wi-Fi scanning as it is. */
+    /** The devices heard, or none and the reason. */
     private suspend fun listenForBluetooth(): Pair<List<BleDevice>, String?> =
         try {
             bluetooth.scan() to null

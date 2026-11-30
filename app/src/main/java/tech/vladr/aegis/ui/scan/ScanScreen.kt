@@ -66,11 +66,7 @@ import tech.vladr.aegis.ui.components.Tag
 import tech.vladr.aegis.ui.theme.Suspicious
 import tech.vladr.aegis.ui.theme.Warning
 
-/**
- * Location for Wi-Fi, "nearby devices" for Bluetooth, and on Android 13 and
- * later notifications, for a device following you. Wi-Fi scanning works with
- * the first alone.
- */
+/** Location for Wi-Fi, "nearby devices" for Bluetooth. */
 private val SCAN_PERMISSIONS = listOfNotNull(
     Manifest.permission.ACCESS_FINE_LOCATION,
     Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -256,7 +252,7 @@ private fun SectionTitle(text: String) {
     )
 }
 
-/** One Bluetooth device: what it is, whether it is a tracker away from its owner, and how close. */
+/** One Bluetooth device. */
 @Composable
 fun BluetoothRow(device: BleDevice, modifier: Modifier = Modifier) {
     val tracker = device.tracker

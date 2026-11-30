@@ -12,10 +12,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The tables and queries, on a real SQLite database in memory. Runs on a
- * phone or emulator: ./gradlew connectedDebugAndroidTest
- */
+/** The tables and queries, on a real SQLite database in memory. */
 @RunWith(AndroidJUnit4::class)
 class DatabaseTest {
     private lateinit var db: AegisDatabase
