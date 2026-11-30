@@ -47,7 +47,7 @@ fun SettingsScreen(onTrustedDevices: () -> Unit, viewModel: SettingsViewModel = 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    // Android 13 and later ask before an app may notify; the setting is kept whatever the answer.
+    // Android 13 and later ask before an app may notify.
     val askToNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     fun setFollowingNotifications(on: Boolean) {
@@ -117,7 +117,7 @@ private fun Toggle(title: String, detail: String, checked: Boolean, onChange: (B
     )
 }
 
-/** High, normal or low: how readily a device counts as following you, with what the choice means. */
+/** High, normal or low: how readily a device counts as following you. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SensitivityChooser(current: Sensitivity, onChoose: (Sensitivity) -> Unit) {

@@ -29,12 +29,7 @@ import tech.vladr.aegis.ui.alerts.AlertsViewModel
 import tech.vladr.aegis.ui.detail.DeviceDetailScreen
 import tech.vladr.aegis.ui.detail.DeviceDetailViewModel
 
-/**
- * An AirTag that follows you on a walk through Dublin city centre, seen
- * through the real repository and database - in memory, under Robolectric -
- * and the screens it ends up on: the alert it raises and its own page. The
- * places are public ones and the addresses made up.
- */
+/** An AirTag that follows you on a walk through Dublin city centre. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -56,7 +51,7 @@ class TrackerScreenshotTest {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AegisDatabase::class.java).build()
         repository = AegisRepository(db)
         runBlocking {
-            // An open network passed first, then the AirTag at Trinity College, St Stephen's Green and Dublin Castle.
+            // An open network passed first.
             repository.saveScan(
                 listOf(WifiNetwork("Airport_Free_WiFi", "a4:5e:60:00:00:02", Security.OPEN, rssi = -61, frequencyMhz = 2412)),
                 Fix(53.3498, -6.2603, 11f),

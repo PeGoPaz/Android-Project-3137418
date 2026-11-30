@@ -23,16 +23,7 @@ fun route(sightings: List<Sighting>): List<MapPoint> =
         .map { MapPoint(it.latitude!!, it.longitude!!) }
         .fold(emptyList()) { points, point -> if (points.lastOrNull() == point) points else points + point }
 
-/**
- * Where each device probably is. A scan says that a network was in reach,
- * not in which direction, so the best guess is the places it was heard
- * from, each counted by how strong it was there: power in milliwatts,
- * 10^(dBm/10), so a signal 10 dB stronger counts ten times as much.
- *
- * All the networks of one scan would then sit on one point, so each is
- * moved a few metres from it, in a direction taken from its address: the
- * same every time, and different for each network.
- */
+/** Where each device probably is. */
 fun placeDevices(devices: List<Device>, sightings: List<Sighting>): List<DeviceMarker> {
     val heard = sightings.filter { it.latitude != null && it.longitude != null }.groupBy { it.deviceId }
     return devices.mapNotNull { device ->
@@ -53,7 +44,7 @@ fun placeDevices(devices: List<Device>, sightings: List<Sighting>): List<DeviceM
     }
 }
 
-/** A point 8 to 20 metres from [centre], in a direction and at a distance that depend only on [key]. */
+/** A point 8 to 20 metres from [centre]. */
 fun spread(centre: MapPoint, key: String): MapPoint {
     val hash = key.hashCode().toLong() and 0xffffffffL
     val angle = Math.toRadians((hash % 360).toDouble())

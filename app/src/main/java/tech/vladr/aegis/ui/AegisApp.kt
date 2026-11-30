@@ -29,11 +29,7 @@ import tech.vladr.aegis.ui.scan.ScanScreen
 import tech.vladr.aegis.ui.settings.SettingsScreen
 import tech.vladr.aegis.ui.settings.TrustedDevicesScreen
 
-/**
- * The main screens and the bar that switches between them. Navigation
- * Compose keeps one back stack: Back from a tab returns to the map, and
- * Trusted Devices opens on top of Settings.
- */
+/** The main screens and the bar that switches between them. */
 @Composable
 fun AegisApp() {
     val navController = rememberNavController()

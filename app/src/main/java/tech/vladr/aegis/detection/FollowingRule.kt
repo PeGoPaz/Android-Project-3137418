@@ -10,27 +10,10 @@ import tech.vladr.aegis.data.Device
 import tech.vladr.aegis.data.DeviceStatus
 import tech.vladr.aegis.data.Sighting
 
-/**
- * Why a device looks as if it is following you: in how many separate places
- * it was seen, and over what time.
- */
+/** Why a device looks as if it is following you. */
 data class Following(val places: Int, val from: Long, val to: Long)
 
-/**
- * Whether a device keeps turning up where you go: seen in enough places far
- * enough apart within [WINDOW_MS], over long enough. How many, how far and how
- * long are the [thresholds] of the sensitivity chosen in Settings: three
- * places 200 m apart over ten minutes by default. Something that stays put -
- * a router, a shop's beacon - is only ever seen in one place, so a device seen
- * in several has moved with you.
- * This is the reasoning AirGuard and Apple's own tracking alerts use.
- *
- * It also catches what travels with you on purpose: the Wi-Fi on a bus, a
- * friend's phone. That is why devices you trust or keep at home never count.
- *
- * Sightings without a location, or whose location may be more than
- * [MAX_ACCURACY_M] off, cannot tell places apart and are left out.
- */
+/** Whether a device keeps turning up where you go. */
 fun followingYou(
     device: Device,
     sightings: List<Sighting>,
@@ -43,7 +26,7 @@ fun followingYou(
     val latest = located.lastOrNull() ?: return null
     val recent = located.filter { latest.timestamp - it.timestamp <= WINDOW_MS }
 
-    // Each place is where the device was first seen there; a sighting near none of them is a new place.
+    // Each place is where the device was first seen there.
     val places = mutableListOf<Sighting>()
     for (sighting in recent) {
         if (places.none { metresBetween(it, sighting) < thresholds.placeRadiusMetres }) places += sighting

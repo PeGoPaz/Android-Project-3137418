@@ -5,16 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/**
- * A device seen in one scan: where you were, when, and how strong its
- * signal was. The location is missing when the phone had no fix, indoors
- * for example.
- *
- * Indices (version 3): one on (deviceId, timestamp), so "this device's
- * sightings since then" is one jump in the index instead of a read of all of
- * the device's rows, and it serves "all of this device's rows" too, being
- * sorted by deviceId first; and one on timestamp alone, for the map.
- */
+/** A device seen in one scan: where you were, when, and how strong its signal was. */
 @Entity(
     tableName = "sighting",
     foreignKeys = [ForeignKey(entity = Device::class, parentColumns = ["id"], childColumns = ["deviceId"], onDelete = ForeignKey.CASCADE)],

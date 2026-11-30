@@ -30,7 +30,7 @@ interface AlertDao {
     @Query("SELECT COUNT(*) FROM alert WHERE deviceId = :deviceId AND kind = :kind")
     suspend fun countAll(deviceId: Long, kind: AlertKind): Int
 
-    /** When the last alert of a kind about a device was raised, among those dismissed; null if none was. */
+    /** When the last alert of a kind about a device was raised, among those dismissed. */
     @Query("SELECT MAX(createdAt) FROM alert WHERE deviceId = :deviceId AND kind = :kind AND dismissed = 1")
     suspend fun lastDismissed(deviceId: Long, kind: AlertKind): Long?
 

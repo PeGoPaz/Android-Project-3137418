@@ -9,11 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import tech.vladr.aegis.ui.theme.AegisTheme
 
-/**
- * The page of one device. It is an activity of its own, opened with an
- * explicit intent - one that names this class - from the map or the scan
- * list. The intent carries the device's id as an extra.
- */
+/** The page of one device. */
 class DeviceDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

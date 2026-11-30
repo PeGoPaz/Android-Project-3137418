@@ -13,11 +13,7 @@ import tech.vladr.aegis.data.Settings
 import tech.vladr.aegis.data.SettingsStore
 import tech.vladr.aegis.detection.Sensitivity
 
-/**
- * Every setting goes into the DataStore file and comes back. One test: a
- * DataStore file may only have one reader in a process, and Robolectric keeps
- * the process between tests.
- */
+/** Every setting goes into the DataStore file and comes back. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class SettingsStoreTest {

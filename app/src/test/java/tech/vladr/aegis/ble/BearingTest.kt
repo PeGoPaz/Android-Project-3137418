@@ -5,11 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BearingTest {
-    /**
-     * A full turn on the spot, a reading every [step] degrees, starting from
-     * [from]; the signal is [strong] within 15 degrees either side of
-     * [towards] and [weak] the rest of the way round.
-     */
+    /** A full turn on the spot, a reading every [step] degrees, starting from [from]. */
     private fun sweep(towards: Float, strong: Int = -62, weak: Int = -74, step: Int = 10, from: Int = 0, turn: Int = 360) =
         (from until from + turn step step).map { degrees ->
             val facing = (degrees % 360).toFloat()

@@ -11,7 +11,7 @@ import tech.vladr.aegis.scan.WifiNetwork
 import tech.vladr.aegis.scan.isPrivateAddress
 import tech.vladr.aegis.sensors.Fix
 
-/** What saving a scan needs: the Live Scan screen depends on this, not on the whole repository. */
+/** What saving a scan needs. */
 interface ScanStore {
     fun devices(): Flow<List<Device>>
     suspend fun saveScan(
@@ -25,15 +25,12 @@ interface ScanStore {
     suspend fun saveBluetooth(devices: List<BleDevice>, fix: Fix?, time: Long, sensitivity: Sensitivity = Sensitivity.NORMAL): List<Device>
 }
 
-/** Told when a device starts following you, once its alert is saved: the notifications listen for this. */
+/** Told when a device starts following you, once its alert is saved. */
 fun interface FollowingListener {
     suspend fun startedFollowing(device: Device, places: Int)
 }
 
-/**
- * The one place the screens go to for data. It turns what a scan found
- * into rows of the database, so no screen needs to know the tables.
- */
+/** The one place the screens go to for data. */
 class AegisRepository(
     private val db: AegisDatabase,
     private val following: FollowingListener = FollowingListener { _, _ -> },
@@ -63,10 +60,7 @@ class AegisRepository(
     /** Your trusted and home devices, trusted first. */
     fun ownDevices(): Flow<List<Device>> = db.devices().observeWithStatus(listOf(DeviceStatus.TRUSTED, DeviceStatus.HOME))
 
-    /**
-     * Adds a device of yours by hand, by its address; one Aegis already knows
-     * just takes the name and the status.
-     */
+    /** Adds a device of yours by hand, by its address. */
     suspend fun addOwnDevice(address: String, name: String, status: DeviceStatus, time: Long) = db.withTransaction {
         val normalised = address.trim().lowercase()
         val known = db.devices().findByAddress(normalised)
@@ -85,12 +79,7 @@ class AegisRepository(
 
     suspend fun deleteDevice(deviceId: Long) = db.devices().delete(deviceId)
 
-    /**
-     * Saves a scan: each network becomes a device the first time it is seen
-     * and gets a sighting every time, with where the phone was. An unsafe
-     * network gets an alert - once: dismissing it is an answer. All in one
-     * transaction, so a scan is saved whole or not at all.
-     */
+    /** Saves a scan: each network becomes a device the first time it is seen and gets a sighting. */
     override suspend fun saveScan(networks: List<WifiNetwork>, fix: Fix?, time: Long, alerts: Boolean, sensitivity: Sensitivity): List<Device> {
         val raised = mutableListOf<Pair<Device, Int>>()
         val saved = db.withTransaction {
@@ -123,9 +112,7 @@ class AegisRepository(
                 if (alerts && isUnsafeNetwork(device) && db.alerts().countAll(device.id, AlertKind.UNSAFE_NETWORK) == 0) {
                     db.alerts().insert(Alert(deviceId = device.id, kind = AlertKind.UNSAFE_NETWORK, createdAt = time))
                 }
-                // A network can follow you too: the hotspot of a phone in someone's bag. Only made-up
-                // addresses count - a router keeps its maker's address, and a strong one can be heard
-                // from places far enough apart to look like three.
+                // A network can follow you too: the hotspot of a phone in someone's bag.
                 if (isPrivateAddress(device.address)) alertIfFollowing(device, time, sensitivity)?.let { raised += device to it }
                 device
             }
@@ -134,11 +121,7 @@ class AegisRepository(
         return saved
     }
 
-    /**
-     * Saves the Bluetooth devices heard in a scan, the same way as networks:
-     * a device the first time, a sighting every time. A tracker kind once
-     * recognised is kept, since not every advertisement carries it.
-     */
+    /** Saves the Bluetooth devices heard in a scan, the same way as networks. */
     override suspend fun saveBluetooth(devices: List<BleDevice>, fix: Fix?, time: Long, sensitivity: Sensitivity): List<Device> {
         val raised = mutableListOf<Pair<Device, Int>>()
         val saved = db.withTransaction {
@@ -176,27 +159,18 @@ class AegisRepository(
         return saved
     }
 
-    /**
-     * Raises a "following you" alert when a device's sightings say it has
-     * moved with you. Once a following alert is open, a later scan does not
-     * add another. After you dismiss it, only sightings since that alert
-     * count, so it takes another outing with the device before it alerts again.
-     *
-     * @return in how many places the device was seen, when this raised an alert; null when it did not.
-     */
+    /** Raises a "following you" alert when a device's sightings say it has moved with you. */
     private suspend fun alertIfFollowing(device: Device, time: Long, sensitivity: Sensitivity): Int? {
         if (db.alerts().countActive(device.id, AlertKind.FOLLOWING) > 0) return null
         val lastDismissed = db.alerts().lastDismissed(device.id, AlertKind.FOLLOWING)
         // Only the hours the rule looks at: before, it read the device's whole history every scan.
-        // Measured from this scan, the newest: a window ending at an older sighting was checked
-        // when that sighting was saved. And after a dismissal, only what came since.
         val since = maxOf(time - WINDOW_MS, lastDismissed?.plus(1) ?: Long.MIN_VALUE)
         val following = followingYou(device, db.sightings().forDeviceSince(device.id, since), sensitivity.thresholds) ?: return null
         db.alerts().insert(Alert(deviceId = device.id, kind = AlertKind.FOLLOWING, places = following.places, createdAt = time))
         return following.places
     }
 
-    /** After the transaction, not inside it: a notification for an alert that was rolled back would point at nothing. */
+    /** After the transaction, not inside it. */
     private suspend fun tell(raised: List<Pair<Device, Int>>) = raised.forEach { (device, places) -> following.startedFollowing(device, places) }
 
     fun activeAlerts(): Flow<List<AlertWithDevice>> = db.alerts().observeActive()

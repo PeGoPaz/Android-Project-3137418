@@ -34,7 +34,7 @@ import tech.vladr.aegis.scan.ScanOutcome
 import tech.vladr.aegis.scan.WifiNetwork
 import tech.vladr.aegis.sensors.Fix
 
-/** The Live Scan logic with a fake Wi-Fi, a fixed location and a store in memory: no phone needed. */
+/** The Live Scan logic with a fake Wi-Fi, a fixed location and a store in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScanViewModelTest {
     private val cafe = WifiNetwork(ssid = "Cafe", bssid = "aa:bb:cc:dd:ee:01", security = Security.WPA2, rssi = -60, frequencyMhz = 2412)

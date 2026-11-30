@@ -1,16 +1,9 @@
 package tech.vladr.aegis.detection
 
-/**
- * What it takes for a device to count as following you: seen in [places]
- * places at least [placeRadiusMetres] apart, over at least [minSpanMs].
- */
+/** What it takes for a device to count as following you. */
 data class FollowingThresholds(val places: Int, val placeRadiusMetres: Double, val minSpanMs: Long)
 
-/**
- * How readily the following check alerts, chosen in Settings. Every level is
- * a trade: alerting sooner also alerts more often for what travels with you
- * anyway - the bus's Wi-Fi, a friend's earbuds.
- */
+/** How readily the following check alerts, chosen in Settings. */
 enum class Sensitivity(val label: String, val explanation: String, val thresholds: FollowingThresholds) {
     HIGH(
         "High",

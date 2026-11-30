@@ -27,11 +27,7 @@ data class MapFilter(val kind: KindFilter = KindFilter.ALL, val period: Period =
 /** What a filter leaves: the devices it lets through, and the sightings within its period. */
 data class Filtered(val devices: List<Device>, val sightings: List<Sighting>)
 
-/**
- * Applies [filter] at [now]. The period cuts the sightings, so the route and
- * where each device is placed only use that time; the kind cuts the devices.
- * A device with no sighting left in the period drops off the map by itself.
- */
+/** Applies [filter] at [now]. */
 fun applyFilter(devices: List<Device>, sightings: List<Sighting>, filter: MapFilter, now: Long): Filtered {
     val since = filter.period.millis?.let { now - it }
     val kept = devices.filter { device ->

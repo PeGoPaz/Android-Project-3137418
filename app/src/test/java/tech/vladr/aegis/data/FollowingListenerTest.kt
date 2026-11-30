@@ -16,7 +16,7 @@ import tech.vladr.aegis.ble.Tracker
 import tech.vladr.aegis.ble.TrackerKind
 import tech.vladr.aegis.sensors.Fix
 
-/** The repository tells its listener about a device following you once, after saving the alert. */
+/** The repository tells its listener about a device following you once. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class FollowingListenerTest {

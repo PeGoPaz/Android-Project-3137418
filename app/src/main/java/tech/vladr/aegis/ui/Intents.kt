@@ -5,10 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 
-/*
- * Implicit intents: they say what should be done, not which app does it,
- * and Android finds an app that can - or lets you choose one.
- */
+// Implicit intents: they say what should be done, not which app does it.
 
 /** Opens Android's Wi-Fi settings, where you can leave or forget a network. */
 fun openWifiSettings(context: Context) {

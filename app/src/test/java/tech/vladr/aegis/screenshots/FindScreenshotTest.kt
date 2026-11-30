@@ -17,7 +17,7 @@ import tech.vladr.aegis.sensors.HeadingAccuracy
 import tech.vladr.aegis.ui.find.FindScreen
 import tech.vladr.aegis.ui.find.FindUiState
 
-/** The Find screen halfway through a search for an AirTag: getting warmer, the arrow a little to the right. */
+/** The Find screen halfway through a search for an AirTag. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")

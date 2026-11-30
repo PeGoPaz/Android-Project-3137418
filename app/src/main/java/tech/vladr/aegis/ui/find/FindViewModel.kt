@@ -44,30 +44,21 @@ data class FindUiState(
     val problem: String? = null,
 )
 
-/**
- * The search for one Bluetooth device. It listens to that device's signal and
- * to the compass only while the screen shows it: both flows start when the
- * screen starts collecting [state], and stop five seconds after it stops (the
- * five seconds ride out a screen rotation without restarting the scan).
- */
+/** The search for one Bluetooth device. */
 class FindViewModel(
     address: String,
     follower: SignalFollower,
     compass: HeadingSource,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
-    /** Something that changes the search: an advertisement heard, the phone turned, or a second gone by. */
+    /** Something that changes the search. */
     private sealed interface Event {
         data class Heard(val reading: Reading) : Event
         data class Facing(val heading: Heading?) : Event
         data object Tick : Event
     }
 
-    /**
-     * Everything heard so far: the readings still in use, the time of the last
-     * one, which way the phone faces, and the sweep - every reading paired with
-     * the heading it was taken at.
-     */
+    /** Everything heard so far. */
     private data class Search(
         val readings: List<Reading> = emptyList(),
         val last: Long? = null,

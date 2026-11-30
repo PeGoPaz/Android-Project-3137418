@@ -25,18 +25,14 @@ import java.text.DateFormat
 import java.util.Date
 import tech.vladr.aegis.data.Sighting
 
-/** One sighting on the chart, both ways from 0 to 1: [x] from the oldest to the newest, [y] from weak to strong. */
+/** One sighting on the chart, both ways from 0 to 1. */
 data class ChartPoint(val x: Float, val y: Float)
 
-/** The weakest and strongest signals the chart shows, in dBm; anything beyond sits on its edge. */
+/** The weakest and strongest signals the chart shows, in dBm. */
 private const val WEAKEST = -100
 private const val STRONGEST = -30
 
-/**
- * Where each sighting goes on the chart, oldest first. Time runs left to
- * right by when each was seen, not one step per sighting, so a gap of a day
- * looks like one. A single sighting sits in the middle.
- */
+/** Where each sighting goes on the chart, oldest first. */
 fun chartPoints(sightings: List<Sighting>): List<ChartPoint> {
     val sorted = sightings.sortedBy { it.timestamp }
     val first = sorted.firstOrNull()?.timestamp ?: return emptyList()
@@ -51,17 +47,13 @@ fun chartPoints(sightings: List<Sighting>): List<ChartPoint> {
 
 private fun strength(rssi: Int): Float = ((rssi - WEAKEST).toFloat() / (STRONGEST - WEAKEST)).coerceIn(0f, 1f)
 
-/**
- * A device's signal over time, drawn on a Canvas: a line through every
- * sighting, against lines at -40, -60, -80 and -100 dBm. A device that keeps
- * getting stronger across sightings was getting closer each time.
- */
+/** A device's signal over time, drawn on a Canvas. */
 @Composable
 fun SignalChart(sightings: List<Sighting>, modifier: Modifier = Modifier) {
     val points = chartPoints(sightings)
     val line = MaterialTheme.colorScheme.primary
     val grid = MaterialTheme.colorScheme.outline
-    // bodySmall, not labelSmall: the theme spaces label letters wide, which spreads numbers apart.
+    // bodySmall, not labelSmall.
     val labels = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
     val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
