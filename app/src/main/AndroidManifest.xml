@@ -21,6 +21,7 @@
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- The compass that points to a device you are looking for (v2); scanning works without it. -->
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
 
     <application
         android:name=".AegisApplication"
