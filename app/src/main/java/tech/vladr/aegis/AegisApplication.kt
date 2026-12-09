@@ -12,6 +12,7 @@ import tech.vladr.aegis.notify.FollowingNotifier
 import tech.vladr.aegis.scan.WifiScanner
 import tech.vladr.aegis.sensors.Compass
 import tech.vladr.aegis.sensors.Locator
+import tech.vladr.aegis.sensors.Motion
 
 /** Created by Android once, before any screen. */
 class AegisApplication : Application() {
@@ -20,6 +21,7 @@ class AegisApplication : Application() {
     val scanner: WifiScanner by lazy { WifiScanner(this) }
     val bluetooth: BleScanner by lazy { BleScanner(this) }
     val locator: Locator by lazy { Locator(this) }
+    val motion: Motion by lazy { Motion(this) }
     // The screen's rotation from the display itself, not from an activity.
     val compass: Compass by lazy {
         Compass(this) { getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0 }

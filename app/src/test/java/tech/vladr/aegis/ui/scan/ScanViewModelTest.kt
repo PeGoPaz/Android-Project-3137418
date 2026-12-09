@@ -5,8 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -33,6 +36,7 @@ import tech.vladr.aegis.scan.NetworkScanner
 import tech.vladr.aegis.scan.ScanOutcome
 import tech.vladr.aegis.scan.WifiNetwork
 import tech.vladr.aegis.sensors.Fix
+import tech.vladr.aegis.sensors.MotionSource
 
 /** The Live Scan logic with a fake Wi-Fi, a fixed location and a store in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -76,7 +80,8 @@ class ScanViewModelTest {
         settings: Settings = Settings(),
         scanner: NetworkScanner = object : NetworkScanner { override suspend fun scan() = outcome },
         bluetooth: BluetoothScanner = BluetoothScanner { emptyList() },
-    ) = ScanViewModel(scanner, { fix }, store, FixedSettings(settings), clock = { 1_000L }, bluetooth = bluetooth)
+        motion: MotionSource = MotionSource { emptyFlow() },
+    ) = ScanViewModel(scanner, { fix }, store, FixedSettings(settings), clock = { 1_000L }, bluetooth = bluetooth, motion = motion)
 
     @Before
     fun main() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -213,5 +218,75 @@ class ScanViewModelTest {
         viewModel(outcome = ScanOutcome(listOf(cafe), fresh = false), bluetooth = { listOf(watch) }).scan()
         assertTrue(store.saves.isEmpty())
         assertEquals(listOf(listOf(watch) to here), store.bluetoothSaves)
+    }
+
+    // Trip mode, on the test clock.
+
+    @Test
+    fun tripModeScansEveryMinuteWhileWalking() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val walking = MutableStateFlow(false)
+        val vm = viewModel(motion = MotionSource { walking })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.setTripMode(true)
+        runCurrent()
+        assertEquals(Trip.STILL, vm.state.value.trip)
+        assertTrue(store.saves.isEmpty())
+
+        walking.value = true
+        runCurrent()
+        assertEquals(Trip.WALKING, vm.state.value.trip)
+        assertEquals(1, store.saves.size)
+
+        advanceTimeBy(ScanViewModel.TRIP_EVERY_MS)
+        runCurrent()
+        assertEquals(2, store.saves.size)
+
+        walking.value = false
+        advanceTimeBy(5 * ScanViewModel.TRIP_EVERY_MS)
+        runCurrent()
+        assertEquals(Trip.STILL, vm.state.value.trip)
+        assertEquals(2, store.saves.size)
+    }
+
+    @Test
+    fun turnedOffTripModeStopsScanning() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val vm = viewModel(motion = MotionSource { MutableStateFlow(true) })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.setTripMode(true)
+        runCurrent()
+        vm.setTripMode(false)
+        advanceTimeBy(5 * ScanViewModel.TRIP_EVERY_MS)
+        runCurrent()
+        assertEquals(Trip.OFF, vm.state.value.trip)
+        assertEquals(1, store.saves.size)
+    }
+
+    @Test
+    fun withoutAnAccelerometerTripModeSaysSo() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.setTripMode(true)
+        runCurrent()
+        assertEquals(Trip.NO_SENSOR, vm.state.value.trip)
+    }
+
+    @Test
+    fun leavingTheScreenStopsTripMode() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val vm = viewModel(motion = MotionSource { MutableStateFlow(true) })
+        val screen = launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+
+        vm.setTripMode(true)
+        runCurrent()
+        screen.cancel()
+        advanceTimeBy(5 * ScanViewModel.TRIP_EVERY_MS)
+        runCurrent()
+        assertEquals(1, store.saves.size)
     }
 }
