@@ -33,7 +33,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -130,6 +133,9 @@ fun ScanScreen(onDeviceClick: (Long) -> Unit = {}, viewModel: ScanViewModel = vi
             }
         }
         state.bluetoothNotice?.let { InfoLine(it, color = Warning) }
+        TripRow(state.trip) { on ->
+            if (on && !hasLocationPermission(context)) askPermission.launch(SCAN_PERMISSIONS) else viewModel.setTripMode(on)
+        }
         Box(Modifier.weight(1f)) {
             if (state.networks.isEmpty() && state.bluetooth.isEmpty()) {
                 EmptyState(
@@ -174,6 +180,24 @@ fun ScanScreen(onDeviceClick: (Long) -> Unit = {}, viewModel: ScanViewModel = vi
             Text(if (state.scanning) "  Scanning..." else "  Scan", style = MaterialTheme.typography.titleMedium)
         }
     }
+}
+
+/** The Trip mode switch, and what it is doing now. */
+@Composable
+private fun TripRow(trip: Trip, onChange: (Boolean) -> Unit) {
+    val detail = when (trip) {
+        Trip.OFF -> "Scans by itself every minute while you walk"
+        Trip.WAITING -> "Feeling for movement..."
+        Trip.STILL -> "Still: waiting until you walk"
+        Trip.WALKING -> "Walking: scanning every minute"
+        Trip.NO_SENSOR -> "This phone has no accelerometer"
+    }
+    ListItem(
+        headlineContent = { Text("Trip mode") },
+        supportingContent = { Text(detail) },
+        trailingContent = { Switch(checked = trip != Trip.OFF, onCheckedChange = onChange) },
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
+    )
 }
 
 @Composable

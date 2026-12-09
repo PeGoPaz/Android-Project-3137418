@@ -121,7 +121,8 @@ Every device gets a status and a colour on the map:
 
 ### v3 - Smarter scanning
 
-- [ ] Trip mode: scans only while you are moving (accelerometer)
+- [x] Trip mode on Live Scan: scans by itself every minute while you walk (accelerometer)
+- [ ] Trip mode in the background, as a foreground service
 - [ ] Measure battery use per hour and tune scan timing
 - [ ] Offline map tiles, so the app needs no network at all
 
@@ -151,7 +152,7 @@ The module has three milestones before the final presentation. Each milestone de
 | Screen | What it shows | Version |
 |---|---|:---:|
 | **Map** (home) | Your route, scan points and colour-coded devices; filters by kind of device (Wi-Fi, Bluetooth, trackers) and by day | v1 / v2 |
-| **Live Scan** | Networks and devices from the latest scan, strongest signal first | v1 / v2 |
+| **Live Scan** | Networks and devices from the latest scan, strongest signal first; Trip mode | v1 / v2 / v3 |
 | **Device Detail** | Where one device was seen, a chart of its signal over time, status buttons, Share report; Find it, for a Bluetooth device | v1 / v2 |
 | **Find** | One Bluetooth device's signal as you walk, warmer or colder, and an arrow to where it is strongest | v2 |
 | **Alerts** | Unsafe networks (v1), trackers following you (v2) | v1 / v2 |
